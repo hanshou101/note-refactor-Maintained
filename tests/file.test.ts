@@ -1,4 +1,4 @@
-import { describe, expect, beforeAll, afterAll } from '@jest/globals';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { mockDate } from './mocks/date';
 import NRFile from '../src/file';
 import { NoteRefactorSettings } from '../src/settings';

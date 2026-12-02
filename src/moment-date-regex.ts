@@ -1,39 +1,32 @@
-import { DEFAULT_DATE_FORMAT, DATE_REGEX } from './constants';
-import moment from "moment";
+import { moment } from "obsidian";
+import { DEFAULT_DATE_FORMAT, DATE_REGEX } from "./constants";
+
+type MomentFormatter = (date: Date) => { format: (format: string) => string };
 
 export default class MomentDateRegex {
-    replace(input: string): string {
-        //A regex to capture multiple matches, each with a target group ({date:YYMMDD}) and date group (YYMMDD)
-        const dateRegex = DATE_REGEX;
-        const customFolderString = input;
-        //Iterate through the matches to collect them in a single array
-        const matches = [];
-        let match;
-        while(match = dateRegex.exec(customFolderString)){
-          matches.push(match)
-        }
-        //Return the custom folder setting value if no dates are found
-        if(!matches || matches.length === 0){
-          return input;
-        }
-        const now = new Date();
-        //Transform date matches into moment formatted dates
-        const formattedDates = matches.map(m => {
-          //Default to YYYYMMDDHHmm if {{date}} is used
-          const dateFormat = m.groups.date === '' ? DEFAULT_DATE_FORMAT : m.groups.date;
-          return [m.groups.target, 
-            this.getMoment(now, dateFormat)];
-        });
-    
-        //Check to see if any date formatting is needed. If not return the unformatted setting text.
-        let output = customFolderString;
-        formattedDates.forEach(fd => {
-          output = output.replace(fd[0], fd[1]);
-        })
-        return output;
-      }
+  replace(input: string): string {
+    // Use a fresh RegExp instance so global lastIndex never leaks across calls.
+    const dateRegex = new RegExp(DATE_REGEX.source, DATE_REGEX.flags);
+    const matches = [...input.matchAll(dateRegex)];
+    if (matches.length === 0) {
+      return input;
+    }
 
-      getMoment(now: Date, dateFormat: string) {
-          return moment(now).format(dateFormat);
-      }
+    const now = new Date();
+    const formattedDates: [string, string][] = matches.map((m) => {
+      const dateFormat = m.groups?.date ? m.groups.date : DEFAULT_DATE_FORMAT;
+      return [m.groups?.target ?? "", this.getMoment(now, dateFormat)];
+    });
+
+    let output = input;
+    formattedDates.forEach(([target, formatted]) => {
+      output = output.replace(target, formatted);
+    });
+    return output;
+  }
+
+  getMoment(now: Date, dateFormat: string): string {
+    const format = moment as unknown as MomentFormatter;
+    return format(now).format(dateFormat);
+  }
 }

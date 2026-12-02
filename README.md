@@ -1,9 +1,35 @@
-# Note Refactor
+# Note Refactor (Maintained)
+
+## Maintained Edition (Obsidian 1.15+)
+
+This is an independent maintained continuation of [James Lynch's Note Refactor](https://github.com/lynchjames/note-refactor-obsidian) (`1.8.2`, base commit `1f9cea1224be93981528e8413f46a1bdc93cc48b`), built with Vite 8 (ES2022) and kept compatible with Obsidian 1.15+. See [MAINTENANCE.md](MAINTENANCE.md) for upstream tracking, build rules, and release policy.
+
+### What changed from upstream 1.8.2
+
+- **Obsidian 1.15+ ES6 class compatibility** (upstream #141 / PR #143): compiles to ES2022 native classes with `"use strict";` via Vite 8 (Rolldown), resolving `TypeError: Class constructor ... cannot be invoked without 'new'`.
+- **Independent plugin id (`note-refactor-maintained`)**: avoids Obsidian mistakenly prompting to "update" back to the unmaintained upstream `note-refactor-obsidian` release.
+  - On first launch without its own `data.json`, settings are automatically imported from `.obsidian/plugins/note-refactor-obsidian/data.json`.
+  - If the upstream `note-refactor-obsidian` plugin is enabled at the same time, Note Refactor (Maintained) shows a notice and stops loading to avoid duplicate commands.
+- **Bug fixes & API updates**:
+  - Uses `workspace.getActiveViewOfType(MarkdownView)`, Obsidian `Notice`, and Obsidian's bundled `moment` instead of deprecated `activeLeaf`, browser `Notification`, and a bundled `moment` copy (~30 KB bundle).
+  - Awaits `Split note by headings` sequentially and replaces the full heading section (upstream PR #139).
+  - Passes actual `filePath` to `{{new_note_path}}` and `{{new_note_path_encoded}}` (upstream PR #142).
+  - Appends to existing notes using `\n\n` instead of `\r\r` and avoids adding stray blank lines during path reservation.
+
+### Installing / Switching from upstream Note Refactor
+
+1. **Manual installation**: download `main.js`, `manifest.json`, and `styles.css` (or `note-refactor-maintained.zip`) from the [Releases](https://github.com/hanshou101/note-refactor-Maintained/releases) page and place them in `<vault>/.obsidian/plugins/note-refactor-maintained/`.
+2. **Via BRAT**: add `https://github.com/hanshou101/note-refactor-Maintained` in BRAT (use **Select a version** to pin e.g. `1.8.2-maintained.1`).
+3. In **Settings → Community plugins**, disable **Note Refactor** (`note-refactor-obsidian`) and enable **Note Refactor (Maintained)** (`note-refactor-maintained`). Existing `data.json` settings are migrated automatically on first enable; hotkeys should be checked under **Settings → Hotkeys** (`Note Refactor (Maintained)`).
+
+---
+
+# Note Refactor (Original Documentation)
 
 ![GitHub Workflow Status](https://img.shields.io/github/workflow/status/lynchjames/note-refactor-obsidian/Release%20Build?logo=github&style=for-the-badge) ![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/lynchjames/note-refactor-obsidian?style=for-the-badge&sort=semver)
 
 
-This repository contains a plugin for [Obsidian](https://obsidian.md/) for extracting the selected portion of a notes into new note. 
+This repository contains a plugin for [Obsidian](https://obsidian.md/) for extracting the selected portion of a notes into new note.
 
 The default hotkeys are:
 
@@ -12,7 +38,7 @@ The default hotkeys are:
 | <kbd>Ctrl/Cmd</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd>                    | **Extract selection to new note - first line as filename:** Copy selection into new note with the first line as the file name and replace with a link.                 |
 | <kbd>Ctrl/Cmd</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd>                    | **Extract selection to new note - content only:** Copy selection into new note, prompt for a file name and replace with a link.                 |
 
-    
+
 >:warning: Hotkey defaults are deliberately not set for note splitting commands to avoid unwanted accidents.
 
 The new note file is created at the root of the vault with the filename as the first line of the selected text and the content as the rest of the selected text.
@@ -88,7 +114,7 @@ This command only copies the selected text into the content of a new note or app
 
 ### Default location for new notes
 
-The location for new notes to be saved as a plugin config setting in line with the Obsidian core `Default location for new notes` setting. 
+The location for new notes to be saved as a plugin config setting in line with the Obsidian core `Default location for new notes` setting.
 
 3 options available:
 
@@ -124,7 +150,7 @@ This config settings means that all inserted internal links to new notes created
 
 This config setting allows for the first line of the selected text to be included in the new note content as a heading with a configurable heading format `#`, `##`, `###`, etc.
 
-This setting is applied for either the First Line filename or Content Only commands. 
+This setting is applied for either the First Line filename or Content Only commands.
 ![note heading demo](https://raw.githubusercontent.com/lynchjames/note-refactor-obsidian/master/images/Note-Refactor-Demo-Include-First-Line-as-Note-Heading.gif)
 
 ### Note Link Template
@@ -168,7 +194,7 @@ becomes
 
 Custom plugins are only available for Obsidian v0.9.7+.
 
-The current API of this repo targets Obsidian **v0.9.10**. 
+The current API of this repo targets Obsidian **v0.9.10**.
 
 ## Installing
 
@@ -177,7 +203,7 @@ As of version [0.9.7 of Obsidian](https://forum.obsidian.md/t/obsidian-release-v
 ## Manual installation
 
 1. Download the [latest release](https://github.com/lynchjames/note-refactor-obsidian/releases/latest)
-1. Extract the note-refactor-obsidian folder from the zip to your vault's plugins folder: `<vault>/.obsidian/plugins/`  
+1. Extract the note-refactor-obsidian folder from the zip to your vault's plugins folder: `<vault>/.obsidian/plugins/`<br />
 Note: On some machines the `.obsidian` folder may be hidden. On MacOS you should be able to press `Command+Shift+Dot` to show the folder in Finder.
 1. Reload Obsidian
 1. If prompted about Safe Mode, you can disable safe mode and enable the plugin.

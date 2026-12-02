@@ -1,9 +1,10 @@
 {
-  "id": "note-refactor-obsidian",
-  "name": "Note Refactor",
-  "version": "1.8.2",
-  "description": "Extract note content into new notes and split notes",
-  "isDesktopOnly": false,
-  "js": "main.js",
-  "css": "style.css"
+  "id": "note-refactor-maintained",
+  "name": "Note Refactor (Maintained)",
+  "version": "1.8.2-maintained.1",
+  "minAppVersion": "1.4.0",
+  "description": "Extract note content into new notes and split notes (maintained edition for Obsidian 1.15+).",
+  "author": "James Lynch (maintained by hanshou101)",
+  "authorUrl": "https://github.com/hanshou101/note-refactor-Maintained",
+  "isDesktopOnly": false
 }

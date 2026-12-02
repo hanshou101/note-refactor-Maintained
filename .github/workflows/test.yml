@@ -2,38 +2,30 @@ name: CI Test
 
 on:
   pull_request:
-      branches:
-        - main
-  push:
-    # Sequence of patterns matched against refs/tags
     branches:
-      - feature/*
-
-env:
-  PLUGIN_NAME: note-refactor-obsidian # Change this to the name of your plugin-id folder
+      - main
+  push:
+    branches:
+      - main
+      - feat/*
 
 jobs:
-  build:
-
+  test:
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v2
-    - name: Use Node.js
-      uses: actions/setup-node@v1
-      with:
-        node-version: '14.x' # You might need to adjust this value to your own version
-    - name: Build
-      id: build
-      run: | 
-        npm install
-        npm run build --if-present
-        mkdir ${{ env.PLUGIN_NAME }}
-        cp dist/main.js manifest.json ${{ env.PLUGIN_NAME }}
-        zip -r ${{ env.PLUGIN_NAME }}.zip ${{ env.PLUGIN_NAME }}
-        ls
-        echo "::set-output name=tag_name::$(git tag --sort version:refname | tail -n 1)"
-    - name: Test
-      id: test
-      run: |
-        npm run test
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build and verify main.js
+        run: |
+          npm run build
+          node --check main.js
+          git diff --exit-code -- main.js

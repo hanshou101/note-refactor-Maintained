@@ -1,9 +1,5 @@
-/**
- * @jest-environment jsdom
- */
-import {describe, expect, beforeAll, afterAll} from '@jest/globals';
-import moment from 'moment';
-import { mockDate } from './mocks/date'
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { mockDate } from './mocks/date';
 import MomentDateRegex from '../src/moment-date-regex';
 const date = new Date(2020, 9, 31, 14, 25, 15);
 const momentRegex = new MomentDateRegex();
