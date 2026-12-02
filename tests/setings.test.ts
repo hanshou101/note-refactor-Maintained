@@ -1,4 +1,4 @@
-import {describe, expect, beforeAll, afterAll} from '@jest/globals';
+import { describe, it, expect } from 'vitest';
 import { Location, NoteRefactorSettings } from '../src/settings';
 
 const settings = new NoteRefactorSettings();

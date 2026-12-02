@@ -2,20 +2,20 @@
   "compilerOptions": {
     "baseUrl": ".",
     "module": "ESNext",
-    "target": "es5",
-    "allowJs": true,
-    "noImplicitAny": true,
+    "target": "ES2022",
+    "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
-    "moduleResolution": "node",
-    "importHelpers": true,
+    "esModuleInterop": true,
+    "noImplicitAny": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true,
     "lib": [
-      "dom",
-      "es5",
-      "scripthost",
-      "es2015"
+      "DOM",
+      "ES2022"
     ]
   },
   "include": [
-    "**/*.ts"
+    "src/**/*.ts"
   ]
 }

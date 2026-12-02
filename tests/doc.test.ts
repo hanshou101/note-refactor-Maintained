@@ -1,4 +1,4 @@
-import {describe, expect, beforeAll} from '@jest/globals';
+import { describe, it, expect, beforeAll } from 'vitest';
 import NRDoc from '../src/doc';
 import { NoteRefactorSettings } from '../src/settings';
 import { promises as fs } from 'fs';

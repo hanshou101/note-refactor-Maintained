@@ -1,76 +1,69 @@
-# Creates a new GitHub Release when a tag is pushed
-# See https://docs.obsidian.md/Plugins/Releasing/Submit+your+plugin#Step+2+Create+a+release
-# Tag should be in the format of x.y.z without `v` prefix
-# For example `1.0.0` is a valid tag, but `v1.0.0` is not
 name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag matching manifest.json version (e.g. 1.8.2-maintained.1)"
+        required: true
+        type: string
 
 permissions:
   contents: write
 
-on:
-  push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
-
-env:
-  # IMPORTANT: Update this with the name of your plugin
-  PLUGIN_NAME: note-refactor-obsidian
-
 jobs:
   release:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v3
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
+      - name: Checkout tag
+        uses: actions/checkout@v4
         with:
-          node-version: 16
+          ref: ${{ inputs.tag }}
 
-      - name: Build and zip
-        id: build
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and test
         run: |
-          tag=${GITHUB_REF#refs/*/}
-          # Set tag as output for following steps
-          echo "tag=$tag" >> $GITHUB_OUTPUT
-          # Update version in manifest.json and package.json
-          jq --arg tag "$tag" '.version = $tag' manifest.json >> tmp.$$.json && mv tmp.$$.json manifest.json
-          jq --arg tag "$tag" '.version = $tag' package.json >> tmp.$$.json && mv tmp.$$.json package.json
-          # Build and zip release
-          npm install
-          npm run build
-          mkdir ${{ env.PLUGIN_NAME }}
-          cp styles.css main.js manifest.json ${{ env.PLUGIN_NAME }}
-          zip -r ${{ env.PLUGIN_NAME }}.zip ${{ env.PLUGIN_NAME }}
-      - name: Commit version changes
-        uses: EndBug/add-and-commit@1bad3abcf0d6ec49a5857d124b0bfb52dc7bb081
-        with:
-          default_author: github_actor
-          add: 'manifest.json package.json package-lock.json'
-          message: 'Release ${{ steps.build.outputs.tag }}'
-          push: 'origin HEAD:${{ github.event.repository.default_branch }} --force'
-          # Override existing tag with new tag that has version bump
-          tag: '${{ steps.build.outputs.tag }} --force'
-          tag_push: '--force'
+          npm run typecheck
+          npm test
 
-      - name: Release with files
-        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844
+      - name: Build and verify bundle
+        run: |
+          npm run build
+          node --check main.js
+          git diff --exit-code -- main.js
+
+      - name: Verify manifest version matches tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          MANIFEST_VERSION=$(node -p "require('./manifest.json').version")
+          if [ "$MANIFEST_VERSION" != "$TAG" ]; then
+            echo "Tag $TAG does not match manifest.json version $MANIFEST_VERSION"
+            exit 1
+          fi
+
+      - name: Package zip
+        run: |
+          mkdir -p note-refactor-maintained
+          cp main.js manifest.json styles.css note-refactor-maintained/
+          zip -r note-refactor-maintained.zip note-refactor-maintained
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
         with:
-          name: ${{ steps.build.outputs.tag }}
-          body: "*Release of ${{ env.PLUGIN_NAME }} v${{ steps.build.outputs.tag }} auto-created by [release.yml](.github/workflows/release.yml)*"
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.tag }}
+          draft: false
+          prerelease: false
           files: |
-            ${{ env.PLUGIN_NAME }}.zip
             main.js
             manifest.json
             styles.css
-      - name: Upload artifacts for debugging
-        uses: actions/upload-artifact@v3
-        with:
-          name: ${{ env.PLUGIN_NAME }}
-          path: |
-            ${{ env.PLUGIN_NAME }}.zip
-            main.js
-            manifest.json
-            styles.css
+            note-refactor-maintained.zip
